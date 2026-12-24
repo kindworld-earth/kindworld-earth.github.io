@@ -364,13 +364,13 @@ body.day{background:#f9ede0;color:#482926}
 .rainRead .kwintro h1{margin:0;color:white;font-size:clamp(24px,2.6vw,40px)}
 .rainRead .kwintro p{margin:8px 0 16px;min-height:0;color:white}
 .rainRead .kwintro a{display:inline-block;background:#fff5df;color:#782434;border-radius:28px;padding:10px 18px;text-shadow:none;text-decoration:none}
-.catBroadcast{align-self:center;aspect-ratio:1044/740;background:#542622}
+.catBroadcast{align-self:center;background:#fff6e6;color:#58252b;border:1px solid #eadbc6}
 .catBroadcast img{display:block;width:100%;height:auto}
-.catBroadcast button{position:absolute;inset:0;display:flex;align-items:end;justify-content:center;width:100%;height:100%;border:0;border-radius:0;background:linear-gradient(transparent 68%,#280d0dbf);padding:0 0 5%;cursor:pointer;color:white;font:700 16px system-ui;text-shadow:0 1px 4px black}
-.catBroadcast button:focus-visible{outline:4px solid #ffcb65;outline-offset:-5px}
-.catBroadcast output,.catBroadcast progress{display:none;position:absolute;pointer-events:none}
-.catBroadcast.onAir output{display:block;bottom:20%;left:5%;width:90%;padding:7px 10px;text-align:center;font:600 clamp(14px,1.3vw,19px)/1.45 system-ui;background:#211616e0;color:white;border-radius:9px}
-.catBroadcast.onAir progress{display:block;width:100%;bottom:0;height:6px;accent-color:#e69849}
+.catStatus{display:inline-flex;gap:.48em;align-items:center;border-radius:2em;padding:7px 14px;background:#63251e;color:#fff6df;font:700 15px/1.4 system-ui;letter-spacing:.03em}
+.catStatus:before{content:"";height:8px;width:8px;border-radius:50%;background:#ffca73}
+.visual>.catStatus{position:absolute;bottom:12px;left:12px;pointer-events:none;box-shadow:0 1px 5px #2a0c0c25}
+.catNote{padding:15px 16px 18px;text-align:center}
+.catNote p{font:400 16px/1.6 system-ui;margin:8px auto 0;text-wrap:balance;color:#58251d}
 @media(max-width:700px){.rainPair{grid-template-columns:100%;gap:12px}.rainRead{min-height:220px}}
 
 .communityHero{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;background:#f5e9d9;border-radius:20px;overflow:hidden;margin:22px 0}
@@ -1282,7 +1282,7 @@ function resources(id){
  const heading='<section class="resources"><h1>'+L('素材庫','Media library')+'</h1><nav>'+[['brand',L('品牌宣傳圖卡','Launch cards')],['original',L('原檔下載（簡中）','Originals (Simplified Chinese)')],['cards',L('製作圖卡','Create cards')],['long',L('製作長圖','Create graphics')],['clips',L('圖文短片','Visual stories')]].map(([k,v])=>'<a href="#archive/'+k+'" '+(mode===k?'aria-current="page"':'')+'>'+v+'</a>').join('')+'</nav>'
  if(mode==='brand')return heading+launchGallery()+'</section>';
  if(mode==='original')return heading+originalGallery()+'</section>'
- if(mode==='clips')return heading+'<div class="kwcards">'+['rain',clipKey].filter(get).map(k=>'<a href="#read/'+k+'/play">'+(k==='rain'?rainArt():drawing(k))+'<h2>'+esc(edition(get(k)).title)+'</h2>▶ 00:30</a>').join('')+'</div></section>'
+ if(mode==='clips')return heading+'<div class="kwcards">'+['rain',clipKey].filter(get).map(k=>k==='rain'?'<article><a href="#read/rain">'+rainArt()+'<h2>'+esc(edition(get(k)).title)+'</h2>'+catFilmStatus()+'　'+L('閱讀專題','Read feature')+' →</a></article>':'<a href="#read/'+k+'/play">'+drawing(k)+'<h2>'+esc(edition(get(k)).title)+'</h2>▶ 00:30</a>').join('')+'</div></section>'
  const rows=list('news').filter(r=>artKeys.includes(r.id)).sort((a,b)=>Number(b.id==='nov-full-18')-Number(a.id==='nov-full-18'))
  return heading+'<p>'+L('從已刊報導製作，插畫為情境示意。切換網站語言後可下載對應版本。','Based on published stories. Illustrations are indicative. Select your reading language before downloading.')+'</p><div class="kwcards">'+rows.map(r=>'<article><a href="#read/'+esc(r.id)+'">'+drawing(r.id)+'<h2>'+esc(edition(r).title)+'</h2></a><button class="kwbtn" data-export="'+esc(r.id)+'">'+(mode==='long'?L('下載長圖文','Download long graphic'):L('下載圖卡','Download card'))+' · PNG</button></article>').join('')+'</div></section>'
 }
@@ -1364,19 +1364,23 @@ function seriesTag(r){
 const g=groupOf(r)
 return g?'<a class="serial" href="#series/'+g[0]+'">'+L(g[1],g[2])+'　'+esc(r.episode||(r.id===clipKey?'01':''))+'</a>':''
 }
+function catFilmStatus(){
+ const message=language==='zh-Hans'?'视频制作中':L('影片建置中','Video coming soon')
+ return '<span class="catStatus" data-fixed>'+message+'</span>'
+}
 function collection(rows,key='',home=false){
  const groups=seriesList.filter(g=>rows.some(r=>groupOf(r)===g)),sel=groups.find(g=>g[0]===key)
  let chosen=sel?rows.filter(r=>groupOf(r)===sel).sort((a,b)=>Number(a.episode)-Number(b.episode)):rows
  if(home)chosen=chosen.slice(0,3)
  return '<section class="serials"><header><h2>'+L('深度專題','Features')+'</h2><nav><a href="#monthly" '+(!sel?'aria-current="page"':'')+'>'+L('全部','All')+'</a>'+groups.map(g=>'<a href="#series/'+g[0]+'" '+(sel===g?'aria-current="page"':'')+'>'+L(g[1],g[2])+'</a>').join('')+'</nav></header><div class="pair">'+chosen.map(r=>{
  let story=edition(r),pic=r.id==='rain'?'<img src="media/afu-orange.jpg" style="object-position:50% 17%" alt="'+L('快樂貓貓 有善報報 · 阿福與橘子','Afu & Orange · Kind World')+'">':drawing(r.id)||(imageAssets(r)[0]?'<img src="'+esc(media(imageAssets(r)[0].url))+'" alt="">':drawing('earth'))
- return '<article><div class="visual"><a href="#read/'+esc(r.id)+'" aria-label="'+esc(story.title)+'">'+pic+'</a>'+([clipKey,'rain'].includes(r.id)?'<button data-show="'+r.id+'">▶　00:30</button>':'')+'</div><div class="serialcopy">'+seriesTag(r)+'<small>'+esc(r.month)+'</small><h2><a href="#read/'+esc(r.id)+'">'+esc(story.title)+'</a></h2><p>'+esc(r.id==='rain'?L('從鄭州到台北，城市能為一場大雨留多少空間？','How much room can a city make for rain?'):r.id===clipKey?L('漁民剪開了網，誰來承擔明天出海的代價？','Who helps fishers repair a net cut to save a shark?'):story.summary)+'</p></div></article>'
+ return '<article><div class="visual"><a href="#read/'+esc(r.id)+'" aria-label="'+esc(story.title)+'">'+pic+'</a>'+(r.id==='rain'?catFilmStatus():r.id===clipKey?'<button data-show="'+r.id+'">▶　00:30</button>':'')+'</div><div class="serialcopy">'+seriesTag(r)+'<small>'+esc(r.month)+'</small><h2><a href="#read/'+esc(r.id)+'">'+esc(story.title)+'</a></h2><p>'+esc(r.id==='rain'?L('從鄭州到台北，城市能為一場大雨留多少空間？','How much room can a city make for rain?'):r.id===clipKey?L('漁民剪開了網，誰來承擔明天出海的代價？','Who helps fishers repair a net cut to save a shark?'):story.summary)+'</p></div></article>'
  }).join('')+'</div></section>'
 }
 function rainFilm(){
 return `<section class="rainPair">
 <div class="rainRead"><div class="rainSky">${rainArt()}</div><div class="kwintro"><h1>${esc(edition(get('rain')).title)}</h1><p>${L('跟著一滴雨，看看它在城市裡的旅程。','Follow a raindrop through the city.')}</p><a href="#read/rain">${L('閱讀完整專題','Read feature')} ↓</a></div></div>
-<div class="catBroadcast"><img src="media/afu-orange.jpg" alt="${L('快樂貓貓 有善報報 · 阿福與橘子','Afu & Orange · Kind World')}" width="1044" height="740"><button type="button" id="playfilm">▶　${L('播放圖文短片','Play story')}　00:30</button><output aria-live="polite"></output><progress max="30" value="0"></progress></div></section>`
+<div class="catBroadcast"><img src="media/afu-orange.jpg" alt="${L('快樂貓貓 有善報報 · 阿福與橘子','Afu & Orange · Kind World')}" width="1044" height="740"><div class="catNote" data-fixed>${catFilmStatus()}<p>${language==='zh-Hans'?'阿福和橘子正在准备这一集，欢迎先读图文专题。':L('阿福和橘子正在準備這一集，歡迎先讀圖文專題。','Afu and Orange are preparing this episode. Read the feature in the meantime.')}</p></div></div></section>`
 }
 ;function sectionLinks(issue){return [['world','earth','全球善聞'],['monthly','room-for-wildlife','深度專題'],['stories','nov-full-5','有善故事'],['action','nov-full-11','有善行動'],['academy','nov-full-20','有善學堂'],[issue?.id?'edition/'+issue.id:'edition','trees','整期閱讀']]}
 const main=document.querySelector('#main');
@@ -1514,7 +1518,7 @@ function render(){
   if(extraLanguage)main.querySelectorAll('.article p,.opening p,.closing p,.feature-link p').forEach(p=>p.lang='en');
   decorate();
   window.scrollTo(0,0);
-  if(page==='read'&&location.hash.endsWith('/play'))main.querySelector('.kwmovie')?.scrollIntoView({block:'center'});
+  if(page==='read'&&location.hash.endsWith('/play'))main.querySelector('.kwmovie,.catBroadcast')?.scrollIntoView({block:'center'});
 }
 async function start(){
   try{
