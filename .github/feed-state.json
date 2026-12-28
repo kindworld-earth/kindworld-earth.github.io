@@ -1,0 +1,42 @@
+{
+  "seen": {
+    "nov-1": null,
+    "nov-2": null,
+    "nov-3": null,
+    "nov-4": null,
+    "nov-5": null,
+    "nov-6": null,
+    "nov-full-1": null,
+    "nov-full-2": null,
+    "nov-full-3": null,
+    "nov-full-4": null,
+    "nov-full-5": null,
+    "nov-full-6": null,
+    "nov-full-9": null,
+    "nov-full-11": null,
+    "nov-full-12": null,
+    "nov-full-16": null,
+    "nov-full-17": null,
+    "nov-full-18": null,
+    "nov-full-19": null,
+    "nov-full-20": null,
+    "nov-full-21": null,
+    "nov-full-22": null,
+    "room-for-wildlife": null,
+    "rain": null
+  },
+  "pending": [],
+  "issues": [
+    {
+      "id": "welcome",
+      "date": null,
+      "picks": [
+        "nov-full-18",
+        "nov-full-22",
+        "nov-2",
+        "nov-full-2",
+        "nov-full-20"
+      ]
+    }
+  ]
+}

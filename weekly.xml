@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>有善報 · 每週精選</title>
+    <link>https://kindworld.earth/</link>
+    <description>讓世界看見有善地 ｜ 每週精選</description>
+    <language>zh-TW</language>
+    <atom:link href="https://kindworld.earth/weekly.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>編輯精選 ｜ 從鯨鯊救援到安第斯山區種樹</title>
+      <link>https://kindworld.earth/weekly.html#week-welcome</link>
+      <guid isPermaLink="false">urn:kindworld:weekly:welcome</guid>
+      <description>&lt;p&gt;&lt;a href="https://kindworld.earth/#read/nov-full-18"&gt;漁民解開漁網放歸鯨鯊，獲國家表彰&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;a href="https://kindworld.earth/#read/nov-full-22"&gt;安第斯山區的婦女種樹，也學會簽名&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;a href="https://kindworld.earth/#read/nov-2"&gt;巴生河常見滑獺，居民與保育團體討論如何共處&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;a href="https://kindworld.earth/#read/nov-full-2"&gt;民警給受傷天鵝留出安靜空間，林草人員接力送治&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;a href="https://kindworld.earth/#read/nov-full-20"&gt;垃圾丟錯桶，學生做出128個環保項目&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

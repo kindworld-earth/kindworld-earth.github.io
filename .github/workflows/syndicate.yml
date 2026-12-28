@@ -1,0 +1,44 @@
+name: Kind World RSS
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - .github/feeds.py
+      - .github/workflows/syndicate.yml
+  schedule:
+    - cron: '17 13 * * 0'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: kindworld-rss
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Refresh public feeds
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            python3 .github/feeds.py --weekly
+          else
+            python3 .github/feeds.py
+          fi
+      - name: Publish changed feeds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add feed.xml weekly.xml weekly.html .github/feed-state.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "同步已公開報導與有善報訂閱內容"
+          git push origin HEAD:main
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
