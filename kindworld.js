@@ -31,6 +31,24 @@
   };
   panel.querySelector('.kw-close').onclick=()=>panel.close();
   main.addEventListener('click',e=>{if(e.target.closest('.kw-follow'))panel.showModal()});
+  // Public route never embeds the private classroom. Sites enforces owner access.
+  const academyLabels={
+    'zh-Hant':['有善學堂','菩提萬事・文殊講堂','建置中','課程與教材正在準備中，正式開放後敬請參閱。','內部預覽（限授權帳號）'],
+    'zh-Hans':['有善学堂','菩提万事・文殊讲堂','建置中','课程与教材正在准备中，正式开放后敬请参阅。','内部预览（限授权账号）'],
+    en:['Kind World Academy','Bodhi · Manjushri Classroom','Under construction','Lessons and learning materials are being prepared.','Private preview (authorized account only)'],
+    es:['Academia Kind World','Bodhi · Aula Manjushri','En construcción','Estamos preparando las clases y materiales.','Vista privada (solo cuentas autorizadas)'],
+    bo:['སློབ་གླིང་།','Bodhi · Manjushri Classroom','གྲ་སྒྲིག་བཞིན་པ།','Lessons and learning materials are being prepared.','Private preview (authorized account only)']
+  };
+  function academyPending(){
+    const heading=main.querySelector(':scope > h1');
+    if(!heading||main.querySelector('.kw-academy-pending'))return;
+    const [name,title,status,description,preview]=academyLabels[language]||academyLabels.en;
+    const section=document.createElement('section');
+    section.className='kw-academy-pending';
+    section.innerHTML='<p class="kw-academy-name">'+name+'</p><h1>'+title+'</h1><h2>'+status+'</h2><p>'+description+'</p><a href="https://kindworld-manjushri-classroom-design.rifeperiwinkle9.chatgpt.site/" target="_blank" rel="noopener noreferrer">'+preview+' ↗</a>';
+    main.querySelectorAll(':scope > .kwcards, :scope > .feature-link, :scope > .featureStrip').forEach(el=>el.remove());
+    heading.replaceWith(section);
+  }
   let cleanup=()=>{};
   function mount(){
     cleanup();
@@ -38,6 +56,7 @@
     const hero=main.querySelector('.issueHero');
     const foot=main.querySelector('.assetfoot');
     if(foot)foot.insertAdjacentHTML('beforebegin','<div class="kw-end"><span>'+t(10)+'</span>'+btn+'</div>');
+    if(location.hash.split('/')[0]==='#academy'){academyPending();return;}
     if(!hero)return;
     const refs=get('homepage')?.sections?.find(s=>s.key==='featured')?.refs||[];
     const news=list('news').filter(r=>!r.draft&&!r.hidden&&r.published!==false&&(!r.status||['published','public','live'].includes(r.status))&&(!r.publishDate||r.publishDate.slice(0,10)<=new Date(Date.now()+28800000).toISOString().slice(0,10))).sort((a,b)=>(b.month||'').localeCompare(a.month||''));
@@ -51,32 +70,83 @@
     hero.after(box);
     const q=s=>box.querySelector('.kw-'+s);
     const stage=q('stage'),pause=q('pause'),dots=[...q('dots').children];
-    let index=0, timer, hover=false, start=null, swiped=0, focused=false;
+    const track=document.createElement('div');
+    track.className='kw-track';
+    stage.append(track);
+    const count=rows.length, loop=count>1;
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
-    let paused=motion.matches;
+    let index=0,pos=loop?1:0,timer,settleTimer,hover=false,start=null,swiped=0,focused=false,paused=motion.matches,animating=false;
+    function card(r,clone=false){
+      const a=document.createElement('a');
+      a.className='kw-slide';
+      a.href='#read/'+encodeURIComponent(r.id);
+      if(clone){a.setAttribute('aria-hidden','true');a.inert=true;a.tabIndex=-1}
+      let pic=drawing(r.id);
+      if(!pic){
+        const art=imageAssets(r)[0];
+        if(art)pic='<img alt="" src="'+esc(media(art.url))+'">';
+      }
+      a.innerHTML=(pic?'<div class="kw-pic">'+pic+'<small>'+t(7)+'</small></div>':'')+'<div class="kw-text"><span>'+[r.region,r.topic].filter(Boolean).map(esc).join(' · ')+'</span><h3>'+esc(r.title)+'</h3><b>'+t(2)+'　→</b></div>';
+      return a;
+    }
+    if(loop)track.append(card(rows[count-1],true));
+    const slides=rows.map(r=>card(r));
+    track.append(...slides);
+    if(loop)track.append(card(rows[0],true));
+    const jump=p=>{
+      track.classList.add('kw-no-transition');
+      track.style.transform='translate3d('+(-p*100)+'%,0,0)';
+      void track.offsetWidth;
+      track.classList.remove('kw-no-transition');
+    };
+    function update(){
+      dots.forEach((b,i)=>b.setAttribute('aria-current',String(i===index)));
+      slides.forEach((a,i)=>{
+        a.tabIndex=i===index?0:-1;
+        a.inert=i!==index;
+        a.setAttribute('aria-hidden',String(i!==index));
+      });
+    }
     function schedule(){
       clearTimeout(timer);
       pause.setAttribute('aria-label',t(paused?6:5));
       pause.title=t(paused?6:5);
       pause.innerHTML=paused?'▶':'<span></span>';
       stage.setAttribute('aria-live',paused?'polite':'off');
-      if(!paused&&!document.hidden&&!panel.open&&!hover&&!focused&&!start&&rows.length>1)timer=setTimeout(()=>show(index+1),5000);
+      if(!paused&&!document.hidden&&!panel.open&&!hover&&!focused&&!start&&!animating&&loop)timer=setTimeout(()=>step(1),5000);
     }
-    function show(n){
-      index=(n+rows.length)%rows.length;
-      const r=rows[index];
-      let pic=drawing(r.id);
-      if(!pic){
-        const art=imageAssets(r)[0];
-        if(art)pic='<img alt="" src="'+esc(media(art.url))+'">';
-      }
-      stage.innerHTML='<a href="#read/'+encodeURIComponent(r.id)+'">'+(pic?'<div class="kw-pic">'+pic+'<small>'+t(7)+'</small></div>':'')+'<div class="kw-text"><span>'+[r.region,r.topic].filter(Boolean).map(esc).join(' · ')+'</span><h3>'+esc(r.title)+'</h3><b>'+t(2)+'　→</b></div></a>';
-      dots.forEach((b,i)=>b.setAttribute('aria-current',String(i===index)));
+    function settle(){
+      if(!animating)return;
+      clearTimeout(settleTimer);
+      animating=false;
+      const real=loop?index+1:index;
+      if(pos!==real){pos=real;jump(pos)}
       schedule();
     }
-    q('prev').onclick=()=>show(index-1);
-    q('next').onclick=()=>show(index+1);
-    dots.forEach((b,i)=>b.onclick=()=>show(i));
+    function go(n,direction=0){
+      if(!loop)return;
+      if(animating){settle();jump(pos)}
+      const next=(n+count)%count;
+      if(next===index){schedule();return}
+      let target=next+1;
+      if(direction===1&&index===count-1)target=count+1;
+      if(direction===-1&&index===0)target=0;
+      index=next;pos=target;
+      update();
+      if(motion.matches){pos=index+1;jump(pos);schedule();return}
+      animating=true;
+      track.style.transform='translate3d('+(-pos*100)+'%,0,0)';
+      settleTimer=setTimeout(settle,700);
+      schedule();
+    }
+    function step(direction){go(index+direction,direction)}
+    track.addEventListener('transitionend',e=>{if(e.target===track&&e.propertyName==='transform')settle()});
+    q('prev').onclick=()=>step(-1);
+    q('next').onclick=()=>step(1);
+    dots.forEach((b,i)=>b.onclick=()=>go(i));
+    if(!loop){q('prev').disabled=q('next').disabled=pause.disabled=true}
+    jump(pos);
+    update();
     pause.onclick=()=>{paused=!paused;hover=false;schedule()};
     stage.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=true;schedule()}};
     stage.onpointerleave=()=>{hover=false;schedule()};
@@ -88,7 +158,7 @@
       if(!start)return;
       const end=e.changedTouches[0],dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;
       start=null;
-      if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4){swiped=performance.now()+360;show(index+(dx<0?1:-1))}
+      if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4){swiped=performance.now()+360;step(dx<0?1:-1)}
       else schedule();
     };
     stage.onclick=e=>{if(performance.now()<swiped)e.preventDefault()};
@@ -97,11 +167,12 @@
     panel.addEventListener('focusin',schedule);
     cleanup=()=>{
       clearTimeout(timer);
+      clearTimeout(settleTimer);
       document.removeEventListener('visibilitychange',schedule);
       panel.removeEventListener('close',schedule);
       panel.removeEventListener('focusin',schedule);
     };
-    show(0);
+    schedule();
   }
   mount();
   window.addEventListener('hashchange',mount);
