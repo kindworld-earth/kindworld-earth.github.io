@@ -190,3 +190,5 @@
   window.addEventListener('hashchange',mount);
   if(new URLSearchParams(location.search).get('follow')==='1') panel.showModal();
 })();
+
+import('/media/feature-player.js');
