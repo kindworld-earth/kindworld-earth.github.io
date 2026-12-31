@@ -75,7 +75,7 @@
     stage.append(track);
     const count=rows.length, loop=count>1;
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
-    let index=0,pos=loop?1:0,timer,settleTimer,hover=false,start=null,swiped=0,focused=false,paused=motion.matches,animating=false;
+    let index=0,pos=loop?1:0,timer,settleTimer,gestureTimer,start=null,swiped=0,focused=false,paused=false,animating=false;
     function card(r,clone=false){
       const a=document.createElement('a');
       a.className='kw-slide';
@@ -113,7 +113,7 @@
       pause.title=t(paused?6:5);
       pause.innerHTML=paused?'▶':'<span></span>';
       stage.setAttribute('aria-live',paused?'polite':'off');
-      if(!paused&&!document.hidden&&!panel.open&&!hover&&!focused&&!start&&!animating&&loop)timer=setTimeout(()=>step(1),5000);
+      if(!paused&&!document.hidden&&!panel.open&&!focused&&!start&&!animating&&loop)timer=setTimeout(()=>step(1),4000);
     }
     function settle(){
       if(!animating)return;
@@ -147,15 +147,17 @@
     if(!loop){q('prev').disabled=q('next').disabled=pause.disabled=true}
     jump(pos);
     update();
-    pause.onclick=()=>{paused=!paused;hover=false;schedule()};
-    stage.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=true;schedule()}};
-    stage.onpointerleave=()=>{hover=false;schedule()};
-    stage.onfocusin=()=>{focused=true;schedule()};
+    pause.onclick=()=>{paused=!paused;schedule()};
+    // A resting mouse or synthesized touch hover must never stop autoplay.
+    // Keyboard users can hold a slide in place while navigating its link.
+    stage.onfocusin=e=>{focused=e.target.matches(':focus-visible');schedule()};
     stage.onfocusout=()=>{focused=false;schedule()};
-    stage.ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:null;schedule()};
-    stage.ontouchcancel=()=>{start=null;schedule()};
+    stage.onpointerdown=()=>{focused=false;schedule()};
+    stage.ontouchstart=e=>{clearTimeout(gestureTimer);start=e.touches.length===1?e.touches[0]:null;schedule();gestureTimer=setTimeout(()=>{start=null;schedule()},2500)};
+    stage.ontouchcancel=()=>{clearTimeout(gestureTimer);start=null;schedule()};
     stage.ontouchend=e=>{
-      if(!start)return;
+      clearTimeout(gestureTimer);
+      if(!start){schedule();return;}
       const end=e.changedTouches[0],dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;
       start=null;
       if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4){swiped=performance.now()+360;step(dx<0?1:-1)}
@@ -168,6 +170,7 @@
     cleanup=()=>{
       clearTimeout(timer);
       clearTimeout(settleTimer);
+      clearTimeout(gestureTimer);
       document.removeEventListener('visibilitychange',schedule);
       panel.removeEventListener('close',schedule);
       panel.removeEventListener('focusin',schedule);
