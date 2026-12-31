@@ -31,32 +31,58 @@
   };
   panel.querySelector('.kw-close').onclick=()=>panel.close();
   main.addEventListener('click',e=>{if(e.target.closest('.kw-follow'))panel.showModal()});
-  // Public route never embeds the private classroom. Sites enforces owner access.
-  const academyLabels={
-    'zh-Hant':['有善學堂','菩提萬事・文殊講堂','建置中','課程與教材正在準備中，正式開放後敬請參閱。','內部預覽（限授權帳號）'],
-    'zh-Hans':['有善学堂','菩提万事・文殊讲堂','建置中','课程与教材正在准备中，正式开放后敬请参阅。','内部预览（限授权账号）'],
-    en:['Kind World Academy','Bodhi · Manjushri Classroom','Under construction','Lessons and learning materials are being prepared.','Private preview (authorized account only)'],
-    es:['Academia Kind World','Bodhi · Aula Manjushri','En construcción','Estamos preparando las clases y materiales.','Vista privada (solo cuentas autorizadas)'],
-    bo:['སློབ་གླིང་།','Bodhi · Manjushri Classroom','གྲ་སྒྲིག་བཞིན་པ།','Lessons and learning materials are being prepared.','Private preview (authorized account only)']
-  };
-  function academyPending(){
-    const heading=main.querySelector(':scope > h1');
-    if(!heading||main.querySelector('.kw-academy-pending'))return;
-    const [name,title,status,description,preview]=academyLabels[language]||academyLabels.en;
-    const section=document.createElement('section');
-    section.className='kw-academy-pending';
-    section.innerHTML='<p class="kw-academy-name">'+name+'</p><h1>'+title+'</h1><h2>'+status+'</h2><p>'+description+'</p><a href="https://kindworld-manjushri-classroom-design.rifeperiwinkle9.chatgpt.site/" target="_blank" rel="noopener noreferrer">'+preview+' ↗</a>';
-    main.querySelectorAll(':scope > .kwcards, :scope > .feature-link, :scope > .featureStrip').forEach(el=>el.remove());
-    heading.replaceWith(section);
+  // Public availability. Keep private classroom and submission drafts off public routes.
+  const [soon,video,audio,back,classroom]=({
+    'zh-Hant':['準備中','教學影片','教學音訊','回到有善報','菩提萬事・文殊講堂'],
+    'zh-Hans':['准备中','教学视频','教学音频','回到有善报','菩提万事・文殊讲堂'],
+    en:['Coming soon','Video lessons','Audio lessons','Back to Kind World','Bodhi · Manjushri Classroom'],
+    es:['En preparación','Clases en vídeo','Clases en audio','Volver a Kind World','Bodhi · Aula Manjushri'],
+    bo:['གྲ་སྒྲིག་བྱེད་བཞིན་པ།','བརྙན་གཟུགས་སློབ་ཚན།','སྒྲ་ཕབ་སློབ་ཚན།','Kind World','Bodhi · Manjushri Classroom']
+  })[language];
+  const pending=new Set(['action','products','stories','academy']);
+  const style=document.createElement('style');
+  style.textContent=`
+    .kw-wait{display:block;width:fit-content;max-width:100%;margin:5px auto 0;padding:2px 8px;
+      border-radius:8px;background:#ffebcb;color:#782d22;font:600 12px/1.5 system-ui;letter-spacing:0;white-space:normal}
+    body.day nav a[data-pending]{pointer-events:none;cursor:default;text-align:center;min-width:0;white-space:normal}
+    .day .paperbar nav a[data-pending] small{display:none}
+    .day .news-tabs a[data-pending]{display:flex;flex-direction:column;align-items:center;justify-content:center}
+    .kw-academy-pending .kw-lesson{display:flex;align-items:center;justify-content:space-between;gap:8px;
+      max-width:330px;padding:14px 0;border-bottom:1px solid #dfcab8;text-align:start;font-size:18px}
+    .kw-lesson .kw-wait{margin:0}
+  `;
+  document.head.append(style);
+  function availability(){
+    const route=location.hash.slice(1).split('/')[0];
+    document.querySelectorAll('.paperbar nav a[href],#main nav a[href]').forEach(a=>{
+      const key=a.hash.slice(1).split('/')[0];
+      if(!pending.has(key))return;
+      a.dataset.pending=key;
+      a.removeAttribute('href');
+      a.removeAttribute('aria-current');
+      a.setAttribute('role','link');
+      a.setAttribute('aria-disabled','true');
+      a.insertAdjacentHTML('beforeend','<b class="kw-wait">'+soon+'</b>');
+    });
+    main.querySelectorAll('.catStatus').forEach(el=>el.textContent=({'zh-Hant':'影片','zh-Hans':'视频',en:'Video',es:'Vídeo',bo:'བརྙན་གཟུགས།'})[language]+' · '+soon);
+    if(!pending.has(route))return false;
+    const nav=main.querySelector('.news-tabs');
+    const name=document.querySelector('a[data-pending="'+route+'"] span')?.textContent||nav?.querySelector('[data-pending="'+route+'"]')?.firstChild.textContent;
+    const page=document.createElement('section');
+    page.className='kw-academy-pending';
+    const lessons=[video,audio].map(label=>'<p class="kw-lesson">'+label+'<b class="kw-wait">'+soon+'</b></p>').join('');
+    page.innerHTML=(route==='academy'?'<p class="kw-academy-name">'+esc(name)+'</p><h1>'+classroom+'</h1>'+lessons:'<h1>'+esc(name)+'</h1><h2>'+soon+'</h2>')+'<a href="#edition">← '+back+'</a>';
+    main.replaceChildren(...(nav?[nav]:[]),page);
+    return true;
   }
   let cleanup=()=>{};
   function mount(){
     cleanup();
     if(panel.open)panel.close();
+    if(availability())return;
     const hero=main.querySelector('.issueHero');
     const foot=main.querySelector('.assetfoot');
     if(foot)foot.insertAdjacentHTML('beforebegin','<div class="kw-end"><span>'+t(10)+'</span>'+btn+'</div>');
-    if(location.hash.split('/')[0]==='#academy'){academyPending();return;}
     if(!hero)return;
     const refs=get('homepage')?.sections?.find(s=>s.key==='featured')?.refs||[];
     const news=list('news').filter(r=>!r.draft&&!r.hidden&&r.published!==false&&(!r.status||['published','public','live'].includes(r.status))&&(!r.publishDate||r.publishDate.slice(0,10)<=new Date(Date.now()+28800000).toISOString().slice(0,10))).sort((a,b)=>(b.month||'').localeCompare(a.month||''));
