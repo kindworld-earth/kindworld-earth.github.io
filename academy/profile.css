@@ -1,0 +1,27 @@
+@font-face{font-family:ProfileRoman;src:url(profile-en.woff) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:ProfileTibetan;src:url(profile-bo.woff) format("woff");font-display:swap}
+#teacher{container-type:inline-size}
+.teacher-profile{background:#690711 url(brocade.webp) center top /100% 205.3% no-repeat;position:relative;display:grid;grid-template-columns:28.1% 49%;column-gap:1.2%;align-items:center;justify-content:center;aspect-ratio:1254/612;color:#fff3d6;text-align:center;font-family:"Songti TC","Noto Serif CJK TC",serif}
+.teacher-frame{margin:0;aspect-ratio:352/470;position:relative;overflow:hidden;box-shadow:0 0 0 2px #5a0a09,0 0 0 4px #ebb952,0 0 0 7px #530c0b,0 0 0 8px #eeb85b}
+.teacher-frame img{position:absolute;display:block;width:121.9%;max-width:none;height:auto;left:-11.9%;top:-6.9%}
+.teacher-details{color:#ffdd95;padding-bottom:1.3cqw}
+.teacher-details h2{font:700 3.85cqw/1.22 ProfileRoman,Georgia,serif;margin:0}
+.teacher-details [lang=bo]{font:400 2.55cqw/1.8 ProfileTibetan,serif;margin:.9cqw 0 0}
+.teacher-details svg{display:block;width:52%;margin:2cqw auto 2.6cqw}
+.teacher-details h3{font:700 3.18cqw/1.35 "Songti TC","Noto Serif CJK TC",serif;margin:0 0 1.7cqw;letter-spacing:.07em}
+.teacher-details p{color:#fff3d6;font-size:1.9cqw;line-height:1.8;margin:.75cqw 0 0;letter-spacing:.03em;text-wrap:balance}
+.teacher-details p span{display:block}
+@container (max-width:740px){
+.teacher-profile{display:flex;flex-direction:column;aspect-ratio:auto;padding:12cqw 7cqw 15cqw;background-size:210% 205.3%;isolation:isolate}
+.teacher-profile:before,.teacher-profile:after{content:"";position:absolute;left:0;right:0;height:23cqw;background:url(brocade.webp) center top/100cqw 100cqw no-repeat;z-index:-1}
+.teacher-profile:before{top:0;mask-image:linear-gradient(black 55%,transparent)}
+.teacher-profile:after{bottom:0;background-position:center -25.65cqw;mask-image:linear-gradient(transparent,black 50%)}
+.teacher-frame{width:min(60cqw,315px);margin-bottom:9cqw}
+.teacher-details{padding:0}
+.teacher-details h2{font-size:min(7.7cqw,44px)}
+.teacher-details [lang=bo]{font-size:min(5.9cqw,31px);margin-top:2cqw}
+.teacher-details svg{margin:4cqw auto;width:49%}
+.teacher-details h3{font-size:min(7.2cqw,36px);margin-bottom:4cqw}
+.teacher-details p{font-size:clamp(16px,3.6cqw,21px);margin:3cqw auto 0;max-width:24em}
+.teacher-details p span{display:inline}
+}

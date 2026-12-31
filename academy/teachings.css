@@ -1,0 +1,59 @@
+@font-face{font-family:CardKai;src:url(card-kai.woff) format('woff');font-weight:700;font-style:normal;font-display:swap}
+.land.original-art{height:100%;background-image:url(teachings.webp);background-size:300% 100%;clip-path:inset(22% 2.6% 1.8%);-webkit-mask-image:linear-gradient(transparent 22%,black 25%);mask-image:linear-gradient(transparent 22%,black 25%)}
+.rooms{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:1070px){.room{padding:10px 4px;justify-content:center;gap:5px;flex-direction:column;text-align:center}.room small{display:none}.room strong{font-size:15px}.rooms{gap:5px}}
+@media(max-width:560px){.room strong{font-size:14px;white-space:normal;line-height:1.25}.room{padding:6px 0}.rooms{margin-bottom:18px}}
+#deck{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,2.5vw,34px);max-width:1030px;margin:auto}
+.picture{display:block;background:#fff0d9;aspect-ratio:2/3;width:100%;padding:0;border:0;border-radius:5px;box-shadow:0 7px 18px #54180320;transition:transform .25s}
+@media(hover:hover){#deck button:hover{transform:translateY(-5px)}}
+@media(max-width:620px){#deck{grid-template-columns:1fr;max-width:350px;gap:26px}}
+#reading{margin:auto;width:min(94vw,490px,calc(66dvh - 65px));max-width:96vw;max-height:98dvh;background:#fff9ed;border:none;border-radius:12px;padding:0 12px;color:var(--deep)}
+#reading::backdrop{background:#23160eda}
+body:has(#reading[open]){overflow:hidden}
+.rail{display:flex;align-items:center;justify-content:space-between;min-height:54px;font-size:15px}
+.rail button,.draw-teach{color:var(--red);background:none;border:0;min-height:44px;padding:6px 10px;font:inherit}
+#teachings .draw-teach{background:var(--red);color:white;border-radius:25px;padding:9px 18px;font-size:16px}
+.depth{perspective:1300px;aspect-ratio:2/3}
+.leaf{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .72s cubic-bezier(.3,.1,.2,1)}
+.leaf.read{transform:rotateY(180deg)}
+.leaf>*{position:absolute;inset:0;height:100%;width:100%;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.paper{transform:rotateY(180deg);background:#fff8e9;border:3px double #bb803f;display:flex;flex-direction:column;padding:5%;gap:12px}
+.verse{font:clamp(17px,2.4vw,21px)/1.85 "Songti TC",serif;overflow:auto;overscroll-behavior:contain;color:#432b21;margin:auto 0}
+.verse p{margin:0 0 .8em}.paper small{text-align:center;color:#905136}
+@media(max-height:520px){#reading{width:min(92vw,390px)}.depth{height:calc(95dvh - 110px);aspect-ratio:auto}.leaf .picture{background-size:auto 100%;width:fit-content;max-width:100%;margin:auto;aspect-ratio:2/3}}
+@media(prefers-reduced-motion:reduce){.leaf,.picture{transition:none}}
+.browse,#paging{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px auto 24px;max-width:1030px;color:var(--deep)}
+.browse input,.browse select,#paging button{min-width:0;background:white;color:var(--deep);font:inherit;font-size:16px;border:1px solid #dbc6aa;border-radius:7px;padding:10px 12px;min-height:44px}
+.browse input{flex:1;min-width:140px}
+#paging{justify-content:center}#paging[hidden]{display:none}#paging button:disabled{opacity:.45}
+.legend{text-align:center;color:#844521;font:16px/1.6 "Songti TC",serif;letter-spacing:.08em;padding-top:10px}
+.picture.painted{position:relative;isolation:isolate;container-type:inline-size;background:linear-gradient(#ffefdb,#f9e4c7);overflow:hidden}
+.leaf>.picture.painted{position:absolute}
+.land{position:absolute;left:0;bottom:0;width:100%;height:82%;background-repeat:no-repeat;mask-image:linear-gradient(transparent,#000 14%);-webkit-mask-image:linear-gradient(transparent,#000 14%)}
+.motto{position:absolute;top:6.5%;left:0;width:100%;color:#301c13;font-family:CardKai,"Kaiti TC",KaiTi,STKaiti,serif;font-synthesis:none;font-weight:700;text-align:center;line-height:1.3;white-space:nowrap}
+.motto:after{content:"";display:block;width:19%;height:7cqw;margin:2cqw auto;background:url(lotus.svg) center/contain no-repeat}
+.painted:after{content:"";position:absolute;inset:1.4% 2%;border:3px double #b53a19;box-shadow:0 0 0 1px #dfa747,inset 0 0 0 1px #eab953;pointer-events:none;background:url(corner.svg) top left/10% auto no-repeat,url(corner.svg) bottom right/10% auto no-repeat}
+@media(max-width:620px){#deck{grid-template-columns:repeat(2,minmax(0,1fr));max-width:100%;gap:18px 10px}.legend{font-size:14px;letter-spacing:0}.browse{gap:7px}.browse select,.browse input{padding:8px;max-width:100%}}
+@media(max-height:520px){.leaf .picture.painted{width:calc((95dvh - 110px)*.6667)}}
+#paths{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:32px}
+#paths button{isolation:isolate;overflow:hidden;position:relative;text-align:left;display:flex;flex-direction:column;justify-content:flex-start;border:1px solid #e5cfad;background:#fff2de;border-radius:9px;color:#602818;padding:13px 15px;min-height:148px;transition:box-shadow .2s}
+#paths .path-art{position:absolute;inset:0;z-index:-2;background:url(art-d.webp) no-repeat;background-size:515% auto}
+#paths button:before{content:'';position:absolute;inset:0;background:linear-gradient(145deg,#fff3dffb 10%,#fff3dfe8 33%,#fff3df00 75%);z-index:-1}
+#paths strong,#selection{font:700 22px/1.55 "Songti TC","Noto Serif TC",serif;letter-spacing:.06em}
+#paths small{font-size:14px;line-height:1.7}
+#paths button:hover,#paths button[aria-pressed=true]{box-shadow:0 0 0 2px var(--red)}
+#paths button[aria-pressed=true]:after{content:'閱讀中';background:var(--deep);color:white;padding:1px 10px;position:absolute;bottom:0;right:0;font-size:13px;border-radius:6px 0 0}
+#paths .draw-teach{align-items:center;justify-content:center;color:#fff5d9;background:linear-gradient(145deg,#ae422d,#74251e);border:4px double #e8bd77}
+#paths .draw-teach:before{position:static;width:62px;height:26px;background:url(lotus.svg) center/contain no-repeat;margin-bottom:6px}
+#paths .draw-teach small{color:#ffe1b4}
+#results{max-width:1030px;margin:auto}
+.result-bar{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:15px 0}
+#selection{margin:0;color:var(--deep);scroll-margin-top:20px}
+#subtopics{display:flex;flex-wrap:wrap;gap:8px}
+#back-topics,#subtopics button{border:1px solid #dfc6ac;padding:7px 14px;border-radius:24px;background:#fffaf2;color:var(--deep);min-height:44px}
+#results[hidden]{display:none}
+#subtopics button[aria-pressed=true]{color:white;background:var(--red);border-color:var(--red)}
+#results .browse{margin-top:6px}#subtopics:not(:empty){margin-bottom:16px}
+@media(max-width:850px){#paths{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#paths button{min-height:130px;padding:10px 12px}}
+@media(max-width:480px){#paths strong{font-size:18px}#paths small{font-size:13px}#paths button{min-height:112px;padding:8px}#paths .draw-teach{padding:4px}}
+#paths .path-art{background-size:515% 810%}#paths button{aspect-ratio:1.55;width:100%;min-height:110px}#paths .draw-teach{min-height:110px}@media(max-width:850px) and (min-width:560px){#paths{grid-template-columns:repeat(4,minmax(0,1fr))}#paths strong{font-size:18px}#paths small{font-size:13px}#paths button{padding:7px}}

@@ -31,47 +31,30 @@
   };
   panel.querySelector('.kw-close').onclick=()=>panel.close();
   main.addEventListener('click',e=>{if(e.target.closest('.kw-follow'))panel.showModal()});
-  // Public availability. Keep private classroom and submission drafts off public routes.
-  const [soon,video,audio,back,classroom]=({
-    'zh-Hant':['準備中','教學影片','教學音訊','回到有善報','菩提萬事・文殊講堂'],
-    'zh-Hans':['准备中','教学视频','教学音频','回到有善报','菩提万事・文殊讲堂'],
-    en:['Coming soon','Video lessons','Audio lessons','Back to Kind World','Bodhi · Manjushri Classroom'],
-    es:['En preparación','Clases en vídeo','Clases en audio','Volver a Kind World','Bodhi · Aula Manjushri'],
-    bo:['གྲ་སྒྲིག་བྱེད་བཞིན་པ།','བརྙན་གཟུགས་སློབ་ཚན།','སྒྲ་ཕབ་སློབ་ཚན།','Kind World','Bodhi · Manjushri Classroom']
+  // Keep the homepage and section navigation intact. Only replace unfinished destinations.
+  const [soon,video,back,stories]=({
+    'zh-Hant':['準備中','影片','回到有善報','有善故事'],
+    'zh-Hans':['准备中','视频','回到有善报','有善故事'],
+    en:['Coming soon','Video','Back to Kind World','Kindness stories'],
+    es:['En preparación','Vídeo','Volver a Kind World','Historias de bondad'],
+    bo:['གྲ་སྒྲིག་བྱེད་བཞིན་པ།','བརྙན་གཟུགས།','Kind World','དགེ་སེམས་ཀྱི་གཏམ་རྒྱུད།']
   })[language];
-  const pending=new Set(['action','products','stories','academy']);
-  const style=document.createElement('style');
-  style.textContent=`
-    .kw-wait{display:block;width:fit-content;max-width:100%;margin:5px auto 0;padding:2px 8px;
-      border-radius:8px;background:#ffebcb;color:#782d22;font:600 12px/1.5 system-ui;letter-spacing:0;white-space:normal}
-    body.day nav a[data-pending]{pointer-events:none;cursor:default;text-align:center;min-width:0;white-space:normal}
-    .day .paperbar nav a[data-pending] small{display:none}
-    .day .news-tabs a[data-pending]{display:flex;flex-direction:column;align-items:center;justify-content:center}
-    .kw-academy-pending .kw-lesson{display:flex;align-items:center;justify-content:space-between;gap:8px;
-      max-width:330px;padding:14px 0;border-bottom:1px solid #dfcab8;text-align:start;font-size:18px}
-    .kw-lesson .kw-wait{margin:0}
-  `;
-  document.head.append(style);
   function availability(){
-    const route=location.hash.slice(1).split('/')[0];
-    document.querySelectorAll('.paperbar nav a[href],#main nav a[href]').forEach(a=>{
-      const key=a.hash.slice(1).split('/')[0];
-      if(!pending.has(key))return;
-      a.dataset.pending=key;
-      a.removeAttribute('href');
-      a.removeAttribute('aria-current');
-      a.setAttribute('role','link');
-      a.setAttribute('aria-disabled','true');
-      a.insertAdjacentHTML('beforeend','<b class="kw-wait">'+soon+'</b>');
-    });
-    main.querySelectorAll('.catStatus').forEach(el=>el.textContent=({'zh-Hant':'影片','zh-Hans':'视频',en:'Video',es:'Vídeo',bo:'བརྙན་གཟུགས།'})[language]+' · '+soon);
-    if(!pending.has(route))return false;
+    const [route,topic]=location.hash.slice(1).split('/');
+    document.querySelectorAll('nav a[href="#academy"]').forEach(a=>a.href='/academy/');
+    if(route==='academy'){
+      const tab=['teacher','teachings','video','audio','files'].includes(topic)?'#'+topic:'';
+      location.replace('/academy/'+tab);
+      return true;
+    }
+    main.querySelectorAll('.catStatus').forEach(el=>el.textContent=video+' · '+soon);
+    if(!['action','products','stories'].includes(route))return false;
     const nav=main.querySelector('.news-tabs');
-    const name=document.querySelector('a[data-pending="'+route+'"] span')?.textContent||nav?.querySelector('[data-pending="'+route+'"]')?.firstChild.textContent;
+    const name=document.querySelector('.paperbar a[href="#'+route+'"] span')?.textContent ||
+      nav?.querySelector('a[href="#'+route+'"]')?.textContent || stories;
     const page=document.createElement('section');
     page.className='kw-academy-pending';
-    const lessons=[video,audio].map(label=>'<p class="kw-lesson">'+label+'<b class="kw-wait">'+soon+'</b></p>').join('');
-    page.innerHTML=(route==='academy'?'<p class="kw-academy-name">'+esc(name)+'</p><h1>'+classroom+'</h1>'+lessons:'<h1>'+esc(name)+'</h1><h2>'+soon+'</h2>')+'<a href="#edition">← '+back+'</a>';
+    page.innerHTML='<h1>'+esc(name)+'</h1><h2>'+soon+'</h2><a href="#edition">← '+back+'</a>';
     main.replaceChildren(...(nav?[nav]:[]),page);
     return true;
   }
