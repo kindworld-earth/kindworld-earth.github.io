@@ -1,0 +1,26 @@
+.book-shelf{height:205px;cursor:pointer;background:linear-gradient(150deg,#f8f2ea,#e8daca)}
+.book-shelf .actual-cover{width:auto;height:auto;max-height:100%;max-width:100%;aspect-ratio:auto;transition:transform .2s;box-shadow:0 2px 1px white,0 4px 2px #69432c40,0 9px 16px #542b1926}
+.book-shelf:hover img{transform:translateY(-3px)}
+#pdf-reader[open]{display:flex;flex-direction:column;width:min(1450px,98vw);height:96dvh;max-height:96dvh;margin:auto;overflow:hidden}
+body:has(dialog[open]){overflow:hidden}
+#stage{flex:1;min-height:0;background:#ece4db;position:relative;overflow:auto;overscroll-behavior:contain}
+#paper{display:flex;min-height:100%;min-width:100%;width:max-content;position:relative}
+#paper canvas{display:block;margin:auto;box-shadow:0 3px 12px #482d2138;flex:none}
+#notice{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);background:white;padding:12px;border-radius:6px;text-align:center}
+#notice:empty{display:none}
+#bar{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;padding:11px;font-size:15px}
+#bar :is(button,input,select){border:1px solid #dfcfc1;border-radius:6px;padding:8px;background:white;color:#78261e;font:inherit;cursor:pointer}
+#bar input{width:62px;text-align:center;padding:8px 0}
+#bar #play{background:#922f25;color:white}
+#bar :disabled{opacity:.45}
+@media(max-width:700px){#pdf-reader[open]{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;border:0;border-radius:0}.reader-head,#bar{padding:6px;gap:5px;font-size:13px}.reader-head strong{flex:1}.reader-controls{gap:4px}.reader-controls a{padding:6px;font-size:12px}.book-shelf{height:155px}#bar :is(button,select){padding:7px 5px}#bar input{width:44px}}
+
+#stage.fit{overflow:hidden;touch-action:pinch-zoom}
+#stage.fit #paper{width:100%;height:100%}
+#stage.fit #paper{overflow:clip}
+
+button.book-shelf{width:100%;border:none;flex:none}
+.material-detail{flex:1;display:flex;flex-direction:column}
+.material-actions{margin-top:auto;flex-wrap:wrap}
+#pdf-status{position:sticky;top:8px;z-index:3;padding:10px 14px;background:#fff1d9;color:#772b20;border-radius:6px}
+@media(max-width:550px){.material-actions>*{width:100%;justify-content:center}.material-detail{padding:12px}.book-shelf{height:165px}}

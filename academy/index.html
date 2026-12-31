@@ -13,7 +13,7 @@
 .waiting h2{color:var(--deep);margin:0;font-size:23px}
 .waiting p{font:600 28px/1.6 serif;color:#8d352b;margin:12px 0 22px;letter-spacing:.14em}
 .waiting a{border-bottom:1px solid #c39760;color:#722d21}
-</style></head>
+</style><link rel="stylesheet" href="reader.css"></head>
 <body>
 <header class="top"><div class="shell"><a class="brand" href="https://kindworld.earth/"><span class="wordmark">有善報<small>KIND WORLD</small></span><span class="divider"></span><span class="subbrand">有善學堂</span></a><nav aria-label="網站主欄目"><a href="https://kindworld.earth/">有善報</a><a class="active" href="#top" aria-current="page">有善學堂</a></nav></div></header>
 <main class="shell" id="top">
@@ -52,7 +52,28 @@
 </section><script src="teachings.js?v=105"></script>
 <section class="area" id="video" role="tabpanel" aria-labelledby="tab-video" hidden><div class="waiting"><h2>教學影片</h2><p>準備中</p><a href="#teachings">閱讀上師教言 →</a></div></section>
 <section class="area" id="audio" role="tabpanel" aria-labelledby="tab-audio" hidden><div class="waiting"><h2>教學音訊</h2><p>準備中</p><a href="#teachings">閱讀上師教言 →</a></div></section>
-<section class="area" id="files" role="tabpanel" aria-labelledby="tab-files" hidden><div class="waiting"><h2>教材下載</h2><p>準備中</p><a href="#teachings">閱讀上師教言 →</a></div></section>
+<section class="area" id="files" role="tabpanel" aria-labelledby="tab-files" hidden><div class="area-top"><h2>教材下載</h2><span class="hint" id="material-count">共 4 本教材</span></div>
+<div class="material-toolbar"><p>點選封面線上閱讀。向上滑到下一頁，向下滑回上一頁，也可以開啟自動換頁。</p></div>
+<p id="pdf-status" role="status" hidden></p>
+<div class="material-grid"><article class="material-card">
+<button class="book-shelf" data-book="0" aria-label="線上閱讀《佛子行圖解》"><img class="actual-cover" loading="lazy" src="0.jpg" alt="佛子行圖解"></button>
+<div class="material-detail"><h3>佛子行圖解</h3><p>PDF · 52 頁 · 8.4 MB</p>
+<div class="material-actions"><button class="read-pdf" data-book="0">線上閱讀</button><a class="download-pdf" href="0.pdf" download="佛子行图解.pdf">下載 PDF</a></div></div></article>
+<article class="material-card">
+<button class="book-shelf" data-book="1" aria-label="線上閱讀《修心七要（2025）》"><img class="actual-cover" loading="lazy" src="1.jpg" alt="修心七要（2025）"></button>
+<div class="material-detail"><h3>修心七要（2025）</h3><p>PDF · 230 頁 · 8.0 MB</p>
+<div class="material-actions"><button class="read-pdf" data-book="1">線上閱讀</button><a class="download-pdf" href="1.pdf" download="修心七要（2025）.pdf">下載 PDF</a></div></div></article>
+<article class="material-card">
+<button class="book-shelf" data-book="2" aria-label="線上閱讀《菩提萬事助念儀軌》"><img class="actual-cover" loading="lazy" src="2.jpg" alt="菩提萬事助念儀軌"></button>
+<div class="material-detail"><h3>菩提萬事助念儀軌</h3><p>PDF · 68 頁 · 21.8 MB</p>
+<div class="material-actions"><button class="read-pdf" data-book="2">線上閱讀</button><button class="download-pdf" id="download-large">下載 PDF</button></div></div></article>
+<article class="material-card">
+<button class="book-shelf" data-book="3" aria-label="線上閱讀《臨終解脫之道（一）上師》"><img class="actual-cover" loading="lazy" src="3.jpg" alt="臨終解脫之道（一）上師"></button>
+<div class="material-detail"><h3>臨終解脫之道（一）上師</h3><p>PDF · 118 頁 · 1.9 MB</p>
+<div class="material-actions"><button class="read-pdf" data-book="3">線上閱讀</button><a class="download-pdf" href="3.pdf" download="临终解脱之道1-上师.pdf">下載 PDF</a></div></div></article>
+</div></section>
+<dialog id="pdf-reader" class="reader-dialog"><div class="reader-head"><strong id="reader-title">教材閱讀</strong><div class="reader-controls"><a class="read-pdf" id="reader-open" target="_blank" rel="noopener noreferrer">開啟 PDF</a><a class="download-pdf" id="reader-download" download>下載 PDF</a><button class="reader-close" id="reader-close" aria-label="關閉閱讀器">×</button></div></div><div id="stage"><div id="paper"></div><span id="notice" role="status"></span></div>
+<div id="bar"><button id="prev">上一頁</button><label><input aria-label="頁碼" type="number" id="num" min="1"> / <span id="total"></span></label><button id="next">下一頁</button><button id="zoom">放大</button><button id="play">自動換頁</button><select aria-label="每頁停留時間" id="delay"><option value="5">5 秒</option><option value="15" selected>15 秒</option><option value="30">30 秒</option><option value="60">60 秒</option></select></div></dialog>
 </main>
 <footer class="bottom"><div class="shell"><span><b>有善報</b> / KIND WORLD</span><span>讓世界看見有善地</span></div></footer>
 <script>
@@ -66,4 +87,4 @@ function openSection(){
 }
 window.addEventListener('hashchange',openSection);
 openSection();
-</script></body></html>
+</script><script src="reader.js"></script></body></html>
