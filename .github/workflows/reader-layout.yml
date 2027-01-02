@@ -37,14 +37,21 @@ jobs:
               call("/goog/cdp/execute",cmd="Emulation.setDeviceMetricsOverride",params=dict(width=w,height=h,deviceScaleFactor=1,mobile=w<800))
               call("/url",url="http://127.0.0.1:8123/?lang=bo")
               call("/execute/async",script="const done=arguments[0];document.fonts.ready.then(()=>done(1))",args=[])
+              js("document.querySelector('.opening summary').click();return document.querySelector('.opening').open")
+              time.sleep(.18)
+              more=js("""const active=document.querySelector('.kw-slide[aria-hidden=false]');const first=active?.getAttribute('href');document.querySelector('.kw-next').click();return [first,document.querySelector('.kw-slide[aria-hidden=false]')?.getAttribute('href'),document.querySelector('.opening p')?.textContent.slice(0,16),[...document.querySelectorAll('.opening p,.closing p')].every(p=>p.offsetHeight>0&&p.scrollWidth<=p.clientWidth+2),[...document.querySelectorAll('.kw-controls button')].every(e=>e.getBoundingClientRect().right<=innerWidth+1),document.querySelectorAll('.kw-controls button').length]""")
+              print("READER",w,more)
+              if not more[0] or more[0]==more[1] or not more[3] or not more[4]:fails.append(more)
               info=js("""return [innerWidth,document.documentElement.scrollWidth,language,document.querySelectorAll('#language option').length,document.querySelectorAll('.kw-slide').length,document.querySelector('#language').getBoundingClientRect().right,document.querySelector('.opening p')?.innerText.length,document.fonts.check('20px KWTibetan','བོད')]""")
               print("HOME",info)
               if info[0]!=w or info[1]>w+1 or info[2]!='bo' or info[3]!=17 or info[4]<5 or info[5]>w+1 or not info[6] or not info[7]:fails.append(info)
-              print("HOME_BOUNDS",js("""return [...document.querySelectorAll('.paperbar nav a,#language,.kw-controls,.kw-text h3,.news-card h2')].filter(e=>e.scrollWidth>e.clientWidth+2&&e.clientWidth>0).map(e=>e.tagName+' '+e.className+' '+e.scrollWidth+'/'+e.clientWidth)"""))
+              bounds=js("""return [...document.querySelectorAll('.paperbar nav a,#language,.kw-controls,.kw-text h3,.news-card h2')].filter(e=>e.scrollWidth>e.clientWidth+2&&e.clientWidth>0).map(e=>e.tagName+' '+e.className+' '+e.scrollWidth+'/'+e.clientWidth)""")
+              print('HOME_BOUNDS',w,bounds)
+              if bounds:fails.append(bounds)
               results=js("""let errors=[],checked=0;for(const id of Object.keys(kwBo)){
                 history.replaceState(null,'','#read/'+id);render();
                 const a=document.querySelector('.article');
-                if(!a||a.querySelector('h1').textContent!==kwBo[id].title||!a.innerText.includes(kwBo[id].body.slice(0,20))){errors.push(['text',id]);continue}
+                if(!a||a.querySelector('h1').textContent!==kwBo[id].title||!a.textContent.includes(kwBo[id].body.split('\\n')[0].split('[')[0].slice(0,20))){errors.push(['text',id]);continue}
                 const wide=[...a.querySelectorAll('p,h1,h2')].filter(e=>e.scrollWidth>e.clientWidth+2||e.scrollHeight>e.clientHeight+3);
                 if(document.documentElement.scrollWidth>innerWidth+1||wide.length)errors.push([id,document.documentElement.scrollWidth,wide.map(e=>e.tagName+' '+e.clientWidth+'/'+e.scrollWidth+' '+e.clientHeight+'/'+e.scrollHeight)]);
                 checked++;
@@ -57,6 +64,10 @@ jobs:
                   status=js("return [document.documentElement.lang,location.hash,document.querySelector('.article h1')?.textContent]")
                   print("SWITCH",w,status)
                   if status[0]!=lang or status[1]!='#read/rain' or not status[2]:fails.append(status)
+          call("/url",url="http://127.0.0.1:8123/reading.html")
+          summary=js("return [document.querySelectorAll('article').length,document.querySelectorAll('nav a').length]")
+          print("READER links",summary)
+          if summary!=[25,25]:fails.append(summary)
           print("FAILURES",fails)
           assert not fails
           PY
