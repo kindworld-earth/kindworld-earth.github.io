@@ -1,4 +1,4 @@
-name: Reader layout checks
+name: Live reader layout checks
 on:
   push:
     branches: [qa/reader-layout-20270102]
@@ -9,18 +9,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
       - name: Check Tibetan and language selection in headless Chrome
         run: |
           set -eu
-          mkdir -p "$RUNNER_TEMP/reader/media"
-          cp index.html kindworld.js kindworld.css reading.html "$RUNNER_TEMP/reader"
-          cp media/feature-player.js "$RUNNER_TEMP/reader/media"
-          cd "$RUNNER_TEMP/reader"
-          touch visitor.js
-          python3 -m http.server 8123 --bind 127.0.0.1 >/dev/null 2>&1 &
           google-chrome --version
           chromedriver --port=9515 >/dev/null 2>&1 &
           sleep 2
@@ -35,7 +26,7 @@ jobs:
           fails=[]
           for w,h in [(320,640),(390,844),(768,1024),(1440,950)]:
               call("/goog/cdp/execute",cmd="Emulation.setDeviceMetricsOverride",params=dict(width=w,height=h,deviceScaleFactor=1,mobile=w<800))
-              call("/url",url="http://127.0.0.1:8123/?lang=bo")
+              call("/url",url="https://kindworld.earth/?lang=bo&v=0c601b2")
               call("/execute/async",script="const done=arguments[0];document.fonts.ready.then(()=>done(1))",args=[])
               js("document.querySelector('.opening summary').click();return document.querySelector('.opening').open")
               time.sleep(.18)
@@ -64,7 +55,11 @@ jobs:
                   status=js("return [document.documentElement.lang,location.hash,document.querySelector('.article h1')?.textContent]")
                   print("SWITCH",w,status)
                   if status[0]!=lang or status[1]!='#read/rain' or not status[2]:fails.append(status)
-          call("/url",url="http://127.0.0.1:8123/reading.html")
+              links=js("""let links=[],sel=document.querySelector('#language');function capture(e){if(e.target.matches('a[target=_blank]')){e.preventDefault();const u=new URL(e.target.href);links.push([u.host,u.searchParams.get('tl'),u.searchParams.get('u'),u.hash])}}
+              document.addEventListener('click',capture,true);const choices=Array.from(sel.options).slice(5).map(o=>o.value);for(const code of choices){sel.value=code;sel.dispatchEvent(new Event('change'))}document.removeEventListener('click',capture,true);return [sel.value,links.length,links.every(([host,tl,src,h],i)=>host==='translate.google.com'&&tl===choices[i]&&src==='https://kindworld.earth/reading.html'&&h==='#rain')]""")
+              print('MENU',w,links)
+              if links!=['bo',12,True]:fails.append(links)
+          call("/url",url="https://kindworld.earth/reading.html?v=0c601b2")
           summary=js("return [document.querySelectorAll('article').length,document.querySelectorAll('nav a').length]")
           print("READER links",summary)
           if summary!=[25,25]:fails.append(summary)
