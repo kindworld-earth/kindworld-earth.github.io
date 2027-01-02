@@ -1,0 +1,62 @@
+name: Reader layout checks
+on:
+  push:
+    branches: [qa/reader-layout-20270102]
+permissions:
+  contents: read
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check Tibetan and language selection in headless Chrome
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/reader/media"
+          cp index.html kindworld.js kindworld.css reading.html "$RUNNER_TEMP/reader"
+          cp media/feature-player.js "$RUNNER_TEMP/reader/media"
+          cd "$RUNNER_TEMP/reader"
+          touch visitor.js
+          python3 -m http.server 8123 --bind 127.0.0.1 >/dev/null 2>&1 &
+          google-chrome --version
+          chromedriver --port=9515 >/dev/null 2>&1 &
+          sleep 2
+          python3 -u - <<'PY'
+          import json,urllib.request,time
+          def post(path,**params):
+              req=urllib.request.Request("http://127.0.0.1:9515/session"+path,data=json.dumps(params).encode(),headers={"Content-Type":"application/json"})
+              return json.load(urllib.request.urlopen(req,timeout=25))["value"]
+          sid=post("",capabilities={"alwaysMatch":{"browserName":"chrome","goog:chromeOptions":{"args":["--headless=new","--disable-dev-shm-usage"]}}})["sessionId"]
+          def call(path,**params):return post("/"+sid+path,**params)
+          def js(src):return call("/execute/sync",script=src,args=[])
+          fails=[]
+          for w,h in [(320,640),(390,844),(768,1024),(1440,950)]:
+              call("/goog/cdp/execute",cmd="Emulation.setDeviceMetricsOverride",params=dict(width=w,height=h,deviceScaleFactor=1,mobile=w<800))
+              call("/url",url="http://127.0.0.1:8123/?lang=bo")
+              call("/execute/async",script="const done=arguments[0];document.fonts.ready.then(()=>done(1))",args=[])
+              info=js("""return [innerWidth,document.documentElement.scrollWidth,language,document.querySelectorAll('#language option').length,document.querySelectorAll('.kw-slide').length,document.querySelector('#language').getBoundingClientRect().right,document.querySelector('.opening p')?.innerText.length,document.fonts.check('20px KWTibetan','བོད')]""")
+              print("HOME",info)
+              if info[0]!=w or info[1]>w+1 or info[2]!='bo' or info[3]!=17 or info[4]<5 or info[5]>w+1 or not info[6] or not info[7]:fails.append(info)
+              print("HOME_BOUNDS",js("""return [...document.querySelectorAll('.paperbar nav a,#language,.kw-controls,.kw-text h3,.news-card h2')].filter(e=>e.scrollWidth>e.clientWidth+2&&e.clientWidth>0).map(e=>e.tagName+' '+e.className+' '+e.scrollWidth+'/'+e.clientWidth)"""))
+              results=js("""let errors=[],checked=0;for(const id of Object.keys(kwBo)){
+                history.replaceState(null,'','#read/'+id);render();
+                const a=document.querySelector('.article');
+                if(!a||a.querySelector('h1').textContent!==kwBo[id].title||!a.innerText.includes(kwBo[id].body.slice(0,20))){errors.push(['text',id]);continue}
+                const wide=[...a.querySelectorAll('p,h1,h2')].filter(e=>e.scrollWidth>e.clientWidth+2||e.scrollHeight>e.clientHeight+3);
+                if(document.documentElement.scrollWidth>innerWidth+1||wide.length)errors.push([id,document.documentElement.scrollWidth,wide.map(e=>e.tagName+' '+e.clientWidth+'/'+e.scrollWidth+' '+e.clientHeight+'/'+e.scrollHeight)]);
+                checked++;
+              }return [checked,errors]""")
+              print("ARTICLES",w,results)
+              if results!=[25,[]]:fails.append(results)
+              for lang in ['en','bo']:
+                  js("let sel=document.querySelector('#language');sel.value='"+lang+"';sel.dispatchEvent(new Event('change'));return 1")
+                  time.sleep(.45)
+                  status=js("return [document.documentElement.lang,location.hash,document.querySelector('.article h1')?.textContent]")
+                  print("SWITCH",w,status)
+                  if status[0]!=lang or status[1]!='#read/rain' or not status[2]:fails.append(status)
+          print("FAILURES",fails)
+          assert not fails
+          PY
